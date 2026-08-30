@@ -8,7 +8,7 @@ log() { echo "[railway] $*"; }
 # that service owns a deployment. On a template deploy every service is deploying
 # for the first time at once, so default the Cube Store host on its shape.
 case "${CUBEJS_CUBESTORE_HOST:-}" in
-  "") CUBEJS_CUBESTORE_HOST="cubestore-router.railway.internal"
+  "") CUBEJS_CUBESTORE_HOST="cubestore.railway.internal"
       log "CUBEJS_CUBESTORE_HOST was empty, defaulting to ${CUBEJS_CUBESTORE_HOST}" ;;
 esac
 export CUBEJS_CUBESTORE_HOST

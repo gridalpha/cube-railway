@@ -4,7 +4,11 @@ set -euo pipefail
 
 log() { echo "[railway] $*"; }
 
-self_host="$(printf '%s' "${RAILWAY_SERVICE_NAME:-cubestore-router}" | tr '[:upper:]' '[:lower:]')"
+self_host="$(printf '%s' "${RAILWAY_SERVICE_NAME:-cubestore}" | tr '[:upper:]' '[:lower:]')"
+
+# Only used to repair an empty reference on a first-ever deploy; override it if
+# the router service is renamed.
+router_host="${CUBESTORE_RAILWAY_ROUTER_HOST:-cubestore.railway.internal}"
 
 # Railway routes IPv6 between services. A tokio listener on [::] does not set
 # IPV6_V6ONLY, so one socket serves both an IPv6 peer and the IPv4 health-check
@@ -41,7 +45,7 @@ esac
 export CUBESTORE_SERVER_NAME
 
 case "${CUBESTORE_META_ADDR:-}" in
-  :*) CUBESTORE_META_ADDR="cubestore-router.railway.internal${CUBESTORE_META_ADDR}"
+  :*) CUBESTORE_META_ADDR="${router_host}${CUBESTORE_META_ADDR}"
       export CUBESTORE_META_ADDR ;;
 esac
 
@@ -60,10 +64,12 @@ if [ -n "${CUBESTORE_WORKERS:-}" ]; then
   export CUBESTORE_WORKERS
 fi
 
-# The mount root always holds a lost+found, so the local replica lives below it.
-if [ -n "${CUBESTORE_DATA_DIR:-}" ]; then
-  mkdir -p "${CUBESTORE_DATA_DIR}"
-fi
+# The mount root always holds a lost+found, so both directories live below it.
+for d in "${CUBESTORE_DATA_DIR:-}" "${CUBESTORE_REMOTE_DIR:-}"; do
+  if [ -n "$d" ]; then
+    mkdir -p "$d"
+  fi
+done
 
 log "node=${CUBESTORE_SERVER_NAME} role=$([ -n "${CUBESTORE_WORKER_PORT:-}" ] && echo worker || echo router)"
 log "meta=${CUBESTORE_META_ADDR:-<self>} workers=${CUBESTORE_WORKERS:-<none>}"
