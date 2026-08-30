@@ -1,0 +1,66 @@
+cubes:
+  - name: line_items
+    sql_table: public.line_items
+    description: The individual products that make up each order.
+
+    joins:
+      - name: orders
+        sql: "{CUBE}.order_id = {orders}.id"
+        relationship: many_to_one
+
+      - name: products
+        sql: "{CUBE}.product_id = {products}.id"
+        relationship: many_to_one
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: price
+        sql: price
+        type: number
+
+      - name: created_at
+        sql: created_at
+        type: time
+
+    measures:
+      - name: count
+        type: count
+        title: Line items
+
+      - name: quantity
+        sql: quantity
+        type: sum
+        title: Units sold
+
+      - name: revenue
+        sql: "{CUBE}.price * {CUBE}.quantity"
+        type: sum
+        format: currency
+
+      - name: average_line_value
+        sql: "{CUBE}.price * {CUBE}.quantity"
+        type: avg
+        format: currency
+
+    pre_aggregations:
+      - name: revenue_by_category_daily
+        measures:
+          - revenue
+          - quantity
+          - count
+        dimensions:
+          - products.category
+          - orders.status
+        time_dimension: created_at
+        granularity: day
+        partition_granularity: month
+        refresh_key:
+          every: 1 hour
+        build_range_start:
+          sql: SELECT now() - interval '2 year'
+        build_range_end:
+          sql: SELECT now()

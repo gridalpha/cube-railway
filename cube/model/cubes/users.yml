@@ -1,0 +1,40 @@
+cubes:
+  - name: users
+    sql_table: public.users
+    description: Customers who have placed at least one order.
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: full_name
+        sql: "{CUBE}.first_name || ' ' || {CUBE}.last_name"
+        type: string
+        title: Name
+
+      - name: company
+        sql: company
+        type: string
+
+      - name: city
+        sql: city
+        type: string
+
+      - name: state
+        sql: state
+        type: string
+
+      - name: country
+        sql: country
+        type: string
+
+      - name: signed_up_at
+        sql: signed_up_at
+        type: time
+
+    measures:
+      - name: count
+        type: count
+        title: Customers

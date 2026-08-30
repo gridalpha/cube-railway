@@ -1,0 +1,60 @@
+cubes:
+  - name: orders
+    sql_table: public.orders
+    description: One row per order placed by a customer.
+
+    joins:
+      - name: users
+        sql: "{CUBE}.user_id = {users}.id"
+        relationship: many_to_one
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: status
+        sql: status
+        type: string
+
+      - name: created_at
+        sql: created_at
+        type: time
+
+      - name: completed_at
+        sql: completed_at
+        type: time
+
+    measures:
+      - name: count
+        type: count
+        title: Orders
+
+      - name: completed_count
+        type: count
+        title: Completed orders
+        filters:
+          - sql: "{CUBE}.status = 'completed'"
+
+      - name: completion_rate
+        sql: "100.0 * {completed_count} / NULLIF({count}, 0)"
+        type: number
+        format: percent
+
+    pre_aggregations:
+      - name: orders_by_status_daily
+        measures:
+          - count
+          - completed_count
+        dimensions:
+          - status
+        time_dimension: created_at
+        granularity: day
+        partition_granularity: month
+        refresh_key:
+          every: 1 hour
+        build_range_start:
+          sql: SELECT now() - interval '2 year'
+        build_range_end:
+          sql: SELECT now()

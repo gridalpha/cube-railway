@@ -1,0 +1,32 @@
+views:
+  - name: revenue
+    description: >
+      Sales performance across products, order status and customer geography.
+      This is the member set BI tools and AI agents should query.
+
+    cubes:
+      - join_path: line_items
+        includes:
+          - revenue
+          - quantity
+          - count
+          - average_line_value
+          - created_at
+
+      - join_path: line_items.products
+        prefix: true
+        includes:
+          - category
+          - name
+
+      - join_path: line_items.orders
+        prefix: true
+        includes:
+          - status
+
+      - join_path: line_items.orders.users
+        prefix: true
+        includes:
+          - country
+          - city
+          - company
