@@ -49,13 +49,13 @@ cubes:
     pre_aggregations:
       - name: revenue_by_category_daily
         measures:
-          - revenue
-          - quantity
-          - count
+          - line_items.revenue
+          - line_items.quantity
+          - line_items.count
         dimensions:
           - products.category
           - orders.status
-        time_dimension: created_at
+        time_dimension: line_items.created_at
         granularity: day
         partition_granularity: month
         refresh_key:

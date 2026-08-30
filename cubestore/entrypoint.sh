@@ -9,9 +9,12 @@ self_host="$(printf '%s' "${RAILWAY_SERVICE_NAME:-cubestore-router}" | tr '[:upp
 # Railway routes IPv6 between services. A tokio listener on [::] does not set
 # IPV6_V6ONLY, so one socket serves both an IPv6 peer and the IPv4 health-check
 # prober; the status server on 3031 stays on its 0.0.0.0 default for the prober.
-: "${CUBESTORE_BIND_ADDR:=[::]:3306}"
-: "${CUBESTORE_HTTP_BIND_ADDR:=[::]:3030}"
-export CUBESTORE_BIND_ADDR CUBESTORE_HTTP_BIND_ADDR
+# The MySQL and HTTP listeners belong to the router — a worker warns about them.
+if [ -z "${CUBESTORE_WORKER_PORT:-}" ]; then
+  : "${CUBESTORE_BIND_ADDR:=[::]:3306}"
+  : "${CUBESTORE_HTTP_BIND_ADDR:=[::]:3030}"
+  export CUBESTORE_BIND_ADDR CUBESTORE_HTTP_BIND_ADDR
+fi
 
 if [ -n "${CUBESTORE_META_PORT:-}" ]; then
   : "${CUBESTORE_META_BIND_ADDR:=[::]:${CUBESTORE_META_PORT}}"

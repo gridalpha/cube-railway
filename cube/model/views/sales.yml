@@ -1,5 +1,5 @@
 views:
-  - name: revenue
+  - name: sales
     description: >
       Sales performance across products, order status and customer geography.
       This is the member set BI tools and AI agents should query.

@@ -45,11 +45,11 @@ cubes:
     pre_aggregations:
       - name: orders_by_status_daily
         measures:
-          - count
-          - completed_count
+          - orders.count
+          - orders.completed_count
         dimensions:
-          - status
-        time_dimension: created_at
+          - orders.status
+        time_dimension: orders.created_at
         granularity: day
         partition_granularity: month
         refresh_key:
